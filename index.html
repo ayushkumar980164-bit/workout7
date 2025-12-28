@@ -141,6 +141,26 @@
     </div>
 
     <script>
+        // --- Wake Lock Logic ---
+        let wakeLock = null;
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Wake Lock is active');
+                }
+            } catch (err) {
+                console.error(`${err.name}, ${err.message}`);
+            }
+        }
+        // Request lock when page loads or becomes visible
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                await requestWakeLock();
+            }
+        });
+        requestWakeLock();
+
         const videoElement = document.getElementById('input_video');
         const canvasElement = document.getElementById('output_canvas');
         const canvasCtx = canvasElement.getContext('2d');
@@ -173,7 +193,6 @@
             setTimeout(() => captionBox.classList.remove('caption-visible'), 5000);
         }
 
-        // Tired / Idle System
         setInterval(() => {
             if (Date.now() - lastRepTime > 15000) {
                 const quote = eliteDialogues[Math.floor(Math.random() * eliteDialogues.length)];
